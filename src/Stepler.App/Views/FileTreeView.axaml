@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             xmlns:tdg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.TreeDataGrid"
+             x:Class="Stepler.App.Views.FileTreeView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" Margin="20,12,12,12">
+            <ListBox x:Name="StatusSegments" Classes="segmented" ItemsSource="{Binding StatusFilters}"
+                     SelectedItem="{Binding SelectedStatusFilter}" SelectionMode="AlwaysSelected"/>
+            <TextBox Grid.Column="1" Text="{Binding FileSearch}" Watermark="Поиск по имени и причине"
+                     MinWidth="160" MaxWidth="360" Margin="12,0,0,0" HorizontalAlignment="Left">
+                <TextBox.InnerLeftContent>
+                    <c:Icon Kind="search" Width="16" Height="16" Margin="12,0,0,0" Foreground="{DynamicResource Text3}"/>
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding SortFields}" SelectedItem="{Binding SelectedSortField}"
+                      Width="170" Margin="8,0,0,0" HorizontalAlignment="Right"/>
+            <Button Grid.Column="3" Classes="iconBtn" Margin="8,0,0,0" ToolTip.Tip="Столбцы и вид дерева">
+                <c:Icon Kind="layout"/>
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Spacing="10" Width="300">
+                            <TextBlock Text="Вид дерева" Classes="section"/>
+                            <CheckBox Content="Группировать по папкам" IsChecked="{Binding FileTreeGroupByFolder}"
+                                      Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Показывать полный путь" IsChecked="{Binding FileTreeShowFullPath}"
+                                      Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Колонка «Статус»" IsChecked="{Binding FileTreeShowStatus}"
+                                      Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Колонка «Правок»" IsChecked="{Binding FileTreeShowEdits}"
+                                      Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Колонка «Причина»" IsChecked="{Binding FileTreeShowReason}"
+                                      Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Раскрывать папки сразу" IsChecked="{Binding FileTreeExpandAll}"
+                                      Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <TextBlock Classes="hint" Text="Настройки сохраняются автоматически и применяются к плану без перезапуска."/>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+        <Panel>
+            <tdg:TreeDataGrid x:Name="FileTree" Source="{Binding FileSource}" Background="Transparent" BorderThickness="0"
+                              Margin="12,0,0,0" IsVisible="{Binding HasPlan}"/>
+            <StackPanel Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding !HasPlan}">
+                <c:Icon Kind="eye" Width="28" Height="28" HorizontalAlignment="Center" Foreground="{DynamicResource Text3}"/>
+                <TextBlock Classes="section" Text="Здесь появятся файлы" HorizontalAlignment="Center"/>
+                <TextBlock Classes="hint" Text="Нажмите «Предпросмотр» — Stepler покажет, что изменится, ничего не трогая на диске."
+                           HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="360"/>
+            </StackPanel>
+        </Panel>
+    </DockPanel>
+</UserControl>

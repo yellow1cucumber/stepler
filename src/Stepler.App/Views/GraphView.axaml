@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             xmlns:views="using:Stepler.App.Views"
+             xmlns:nodify="clr-namespace:Nodify.Avalonia;assembly=Nodify.Avalonia"
+             xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes;assembly=Nodify.Avalonia"
+             xmlns:connections="clr-namespace:Nodify.Avalonia.Connections;assembly=Nodify.Avalonia"
+             x:Class="Stepler.App.Views.GraphView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <UserControl.Styles>
+        <!-- Nodify задаёт кисти узла выше локальных значений; перекрашиваем части шаблона напрямую. -->
+        <Style Selector="nodes|Node /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        </Style>
+        <Style Selector="nodify|ItemContainer">
+            <Setter Property="SelectedBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="HighlightBrush" Value="{DynamicResource BorderStrong}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+        <Style Selector="nodes|NodeInput, nodes|NodeOutput">
+            <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,340">
+        <Panel>
+            <nodify:NodifyEditor x:Name="Editor" ItemsSource="{Binding NodeViewModels}"
+                                 SelectedItem="{Binding SelectedGraphNode, Mode=TwoWay}"
+                                 Connections="{Binding Connections}"
+                                 PendingConnection="{Binding PendingConnection}"
+                                 ConnectionStartedCommand="{Binding ConnectionStartedCommand}"
+                                 ConnectionCompletedCommand="{Binding ConnectionCompletedCommand}"
+                                 RemoveConnectionCommand="{Binding RemoveConnectionCommand}"
+                                 GridCellSize="16" Background="{DynamicResource Surface2}">
+                <nodify:NodifyEditor.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NodeVm">
+                        <!-- Цвета заданы прямо на узле: стили Nodify перекрывают селектор по типу. -->
+                        <nodes:Node Input="{Binding Inputs}" Output="{Binding Outputs}" Width="210"
+                                    Background="{DynamicResource Surface}" ContentBrush="{DynamicResource Surface}"
+                                    HeaderBrush="{DynamicResource Surface}" FooterBrush="{DynamicResource Surface}"
+                                    BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="12"
+                                    Foreground="{DynamicResource Text}">
+                            <nodes:Node.Header>
+                                <Grid ColumnDefinitions="Auto,*" Margin="2,4">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" VerticalAlignment="Top">
+                                        <c:Icon Kind="{Binding Model.Type, Converter={x:Static c:Converters.NodeIcon}}" Width="16" Height="16"
+                                                HorizontalAlignment="Center" Foreground="{DynamicResource AccentText}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="2">
+                                        <TextBlock Text="{Binding Model.DisplayName}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Model.Summary}" FontSize="12" Foreground="{DynamicResource Text3}"
+                                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Grid>
+                            </nodes:Node.Header>
+                            <nodes:Node.InputConnectorTemplate>
+                                <DataTemplate>
+                                    <nodes:NodeInput Header="{Binding Title}" Anchor="{Binding Anchor, Mode=TwoWay}"
+                                                     IsConnected="{Binding IsConnected}"/>
+                                </DataTemplate>
+                            </nodes:Node.InputConnectorTemplate>
+                            <nodes:Node.OutputConnectorTemplate>
+                                <DataTemplate>
+                                    <nodes:NodeOutput Header="{Binding Title}" Anchor="{Binding Anchor, Mode=TwoWay}"
+                                                      IsConnected="{Binding IsConnected}"/>
+                                </DataTemplate>
+                            </nodes:Node.OutputConnectorTemplate>
+                        </nodes:Node>
+                    </DataTemplate>
+                </nodify:NodifyEditor.ItemTemplate>
+                <nodify:NodifyEditor.ItemContainerTheme>
+                    <ControlTheme TargetType="{x:Type nodify:ItemContainer}"
+                                  BasedOn="{StaticResource {x:Type nodify:ItemContainer}}">
+                        <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
+                    </ControlTheme>
+                </nodify:NodifyEditor.ItemContainerTheme>
+                <nodify:NodifyEditor.ConnectionTemplate>
+                    <DataTemplate>
+                        <connections:Connection Source="{Binding Source.Anchor}" Target="{Binding Target.Anchor}"
+                                                Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
+                    </DataTemplate>
+                </nodify:NodifyEditor.ConnectionTemplate>
+                <nodify:NodifyEditor.PendingConnectionTemplate>
+                    <DataTemplate>
+                        <connections:PendingConnection IsVisible="{Binding IsVisible, Mode=TwoWay}"
+                                                       Source="{Binding Source, Mode=TwoWay}"
+                                                       Target="{Binding Target, Mode=TwoWay}"
+                                                       TargetAnchor="{Binding TargetAnchor, Mode=TwoWay}"
+                                                       Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
+                    </DataTemplate>
+                </nodify:NodifyEditor.PendingConnectionTemplate>
+            </nodify:NodifyEditor>
+
+            <!-- Плавающая панель -->
+            <Border Classes="card" Padding="6" Margin="20" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    BoxShadow="0 4 16 0 #1A000000">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="AddNodeButton" Classes="flat small">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon Kind="plus" Width="16" Height="16"/><TextBlock Text="Добавить узел" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <ItemsControl ItemsSource="{Binding NodeTypes}" Width="240">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:UiOption">
+                                            <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                    Tag="{Binding Value}" Click="AddNodeClick">
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <c:Icon Kind="{Binding Value, Converter={x:Static c:Converters.NodeIconByName}}"/>
+                                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Border Classes="vline" Height="20" Margin="2,0"/>
+                    <Button Classes="flat small" Content="Выровнять" Command="{Binding ArrangeNodesCommand}"
+                            ToolTip.Tip="Расставить узлы в ряд в порядке шагов"/>
+                    <Button Classes="flat small" Content="100%" Click="ResetZoomClick" ToolTip.Tip="Исходный масштаб"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="chip" Margin="20" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                    Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="14,6">
+                <TextBlock Text="Тяните связь от выхода узла к входу следующего. Alt+щелчок по связи удаляет её."/>
+            </Border>
+        </Panel>
+
+        <!-- Инспектор: тот же редактор шага в узком режиме -->
+        <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1,0,0,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="16,10">
+                    <Button Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Click="OpenInStepsClick" IsEnabled="{Binding HasSelectedNode}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Icon Kind="steps"/><TextBlock Text="Открыть в «Шагах»" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Panel Margin="20">
+                        <views:StepEditor x:Name="Inspector" Compact="True"/>
+                        <TextBlock Classes="hint" Text="Выберите узел на холсте, чтобы изменить его параметры."
+                                   IsVisible="{Binding !HasSelectedNode}" TextAlignment="Center" Margin="0,40,0,0"/>
+                    </Panel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

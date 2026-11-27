@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:models="using:Stepler.Core.Models"
+             xmlns:c="using:Stepler.App.Controls"
+             xmlns:views="using:Stepler.App.Views"
+             x:Class="Stepler.App.Views.FormsView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <UserControl.Styles>
+        <!-- Карточка шага в списке -->
+        <Style Selector="ListBox#NodeList ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox#NodeList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox#NodeList ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox#NodeList ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.stepCard">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10,10,12,10"/>
+            <Setter Property="Cursor" Value="SizeAll"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover Border.stepCard">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected Border.stepCard">
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+        </Style>
+        <Style Selector="Border.stepNum">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{DynamicResource Hover}"/>
+        </Style>
+        <Style Selector="Border.stepNum > TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected Border.stepNum">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected Border.stepNum > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="320,*">
+        <!-- Цепочка шагов -->
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="20,20,20,12">
+                    <TextBlock Classes="section" Text="Цепочка шагов"/>
+                    <TextBlock Classes="hint" Text="Шаги выполняются сверху вниз. Перетащите карточку, чтобы изменить порядок."/>
+                </StackPanel>
+
+                <!-- Низ: graph.yaml · Открыть · Сохранить -->
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="16,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <c:Icon Kind="file" Width="16" Height="16" Foreground="{DynamicResource Text3}"/>
+                        <TextBlock Grid.Column="1" Classes="hint" Text="graph.yaml" Margin="8,0" VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Classes="flat small" Content="Открыть" Click="OpenGraphClick"/>
+                        <Button Grid.Column="3" Classes="flat small" Content="Сохранить" Click="SaveGraphClick"/>
+                    </Grid>
+                </Border>
+
+                <Button x:Name="AddStepButton" DockPanel.Dock="Bottom" Classes="secondary" Margin="20,8,20,16"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Kind="plus"/><TextBlock Text="Добавить шаг" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedLeft">
+                            <ItemsControl x:Name="AddStepMenu" ItemsSource="{Binding NodeTypes}" Width="260">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:UiOption">
+                                        <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                Tag="{Binding Value}" Click="AddStepClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <c:Icon Kind="{Binding Value, Converter={x:Static c:Converters.NodeIconByName}}"/>
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+
+                <Panel>
+                    <!-- Соединительная линия за карточками -->
+                    <Border Width="2" Background="{DynamicResource Border}" HorizontalAlignment="Left" Margin="43,12,0,12"/>
+                    <ListBox x:Name="NodeList" ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}"
+                             Background="Transparent" BorderThickness="0" Padding="20,0"
+                             DragDrop.AllowDrop="True"
+                             DragDrop.DragOver="NodeListDragOver"
+                             DragDrop.Drop="NodeListDrop">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="models:GraphNode">
+                                <Border Classes="stepCard" Opacity="{Binding Enabled, Converter={x:Static c:Converters.EnabledOpacity}}">
+                                    <Grid ColumnDefinitions="Auto,Auto,*">
+                                        <Border Classes="stepNum" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <c:Icon Grid.Column="1" Kind="{Binding Type, Converter={x:Static c:Converters.NodeIcon}}"
+                                                Margin="10,3,10,0" VerticalAlignment="Top" Foreground="{DynamicResource Text2}"/>
+                                        <StackPanel Grid.Column="2" Spacing="2">
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Summary}" Classes="hint" MaxLines="2"
+                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Panel>
+            </DockPanel>
+        </Border>
+
+        <!-- Редактор выбранного шага -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Panel MaxWidth="760" Margin="{DynamicResource PagePadding}" HorizontalAlignment="Stretch">
+                <views:StepEditor x:Name="Editor"/>
+                <StackPanel Spacing="8" IsVisible="{Binding !HasSelectedNode}" VerticalAlignment="Center" Margin="0,80,0,0">
+                    <TextBlock Classes="section" Text="Выберите шаг слева" HorizontalAlignment="Center"/>
+                    <TextBlock Classes="hint" Text="или добавьте новый кнопкой «Добавить шаг»." HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

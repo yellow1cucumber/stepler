@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stepler — массовое переименование файлов и правка содержимого DOCX, XLSX и текста. Подробная справка со скриншотами.">
+  <title>Stepler — справка</title>
+  <link rel="stylesheet" href="assets/help.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">S</span> Stepler</div>
+      <nav class="nav" aria-label="Разделы справки">
+        <a href="#start">Старт</a>
+        <a href="#tabs">Режимы окна</a>
+        <a href="#forms">Шаги</a>
+        <a href="#nodes">Узлы</a>
+        <a href="#modes">Режимы</a>
+        <a href="#graph">Граф</a>
+        <a href="#regex">Regex</a>
+        <a href="#agent">Агент</a>
+        <a href="#settings">Настройки</a>
+        <a href="#panels">Результат</a>
+        <a href="#safety">Безопасность</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Справка · версия 0.3</span>
+      <h1>Правки файлов<br><em>без сюрпризов</em></h1>
+      <p class="lede">Stepler переименовывает файлы и папки пачками, заменяет или удаляет содержимое DOCX, XLSX и текстовых файлов. Сначала вы видите план, потом нажимаете «Применить». Любую пачку можно отменить.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#start">Начать работу</a>
+        <a class="btn secondary" href="#nodes">Все типы узлов</a>
+      </div>
+    </div>
+    <aside class="hero-card">
+      <h2>Что важно знать</h2>
+      <ul class="checklist">
+        <li><span class="check">1</span><span><b>Диск не меняется до «Применить».</b> Кнопка «Предпросмотр» только строит план.</span></li>
+        <li><span class="check">2</span><span><b>Бэкапы создаются автоматически.</b> Отмена и повтор работают после перезапуска.</span></li>
+        <li><span class="check">3</span><span><b>До 1000 файлов за запуск.</b> PDF не поддерживается.</span></li>
+        <li><span class="check">4</span><span><b>Агент только предлагает.</b> Применять его правила вы решаете сами.</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <main>
+    <section id="start">
+      <div class="section-head">
+        <span class="section-num">01 / БЫСТРЫЙ СТАРТ</span>
+        <h2>Первая пачка за четыре шага</h2>
+        <p>Минимальный путь от папки до готового результата. Всё остальное — дополнительные правила.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><b>Укажите рабочую папку</b><span>Кнопка с путём вверху слева или «Выбрать папку» на стартовом экране. Можно перетащить папку в окно. В меню той же кнопки — история папок; папку, которая открывается при запуске, задайте в «Настройки» → «Папки».</span></div>
+        <div class="step"><b>Добавьте шаг в режиме «Шаги»</b><span>«Добавить шаг» → «Правило имени» или «Правило содержимого», задайте «Найти» и «Заменить». Пример внизу карточки сразу показывает, что станет с файлами.</span></div>
+        <div class="step"><b>Нажмите «Предпросмотр»</b><span>Внизу раскроется панель «Результат»: дерево «Было → Стало», статусы и структура документа. Проверьте конфликты до применения.</span></div>
+        <div class="step"><b>Нажмите «Применить»</b><span>В заголовке панели «Результат» пойдёт прогресс. После завершения откройте «Отчёт о работе».</span></div>
+      </div>
+      <div class="note"><p>Пока вы не нажали «Применить», файлы остаются нетронутыми. Предпросмотр структуры документа тоже только для чтения.</p></div>
+    </section>
+
+    <section id="tabs">
+      <div class="section-head">
+        <span class="section-num">02 / РАБОЧАЯ ОБЛАСТЬ</span>
+        <h2>Пять способов задать правила</h2>
+        <p>Режимы переключаются в полосе слева: «Шаги», «Граф», «Агент», «YAML», «Regex». Внизу полосы — «Настройки» и «Справка».</p>
+      </div>
+      <div class="grid three">
+        <div class="card"><span class="kicker">БЫСТРО</span><h3>Шаги</h3><p>Список шагов и карточка выбранного шага, без знания YAML. Выбираете тип узла, режим, шаблоны и флаги. Подходит для большинства задач.</p></div>
+        <div class="card"><span class="kicker">НАГЛЯДНО</span><h3>Граф</h3><p>Узлы и связи. Тяните линию от выхода узла к входу следующего — так задаётся порядок шагов.</p></div>
+        <div class="card"><span class="kicker">ТОЧНО</span><h3>YAML</h3><p>Тот же граф в тексте с подсветкой. Удобно править сразу несколько узлов и хранить сценарий в файле.</p></div>
+        <div class="card"><span class="kicker">ПОМОЩНИК</span><h3>Агент</h3><p>Описываете задачу словами. OpenCode предлагает YAML, а вы решаете, принять его или нет.</p></div>
+        <div class="card"><span class="kicker">ЭКСПЕРИМЕНТ</span><h3>Regex</h3><p>Живой предпросмотр замены прямо при вводе. Кнопка «В правило» переносит паттерн в выбранный узел.</p></div>
+        <div class="card"><span class="kicker">РЕЗУЛЬТАТ</span><h3>Панель «Результат»</h3><p>Внизу окна: слева «Было → Стало», справа структура документа только для чтения.</p></div>
+      </div>
+      <figure class="figure">
+        <img src="assets/01-forms.png" alt="Режим «Шаги»: список шагов и карточка выбранного шага">
+        <figcaption>Режим «Шаги»: порядок меняется перетаскиванием карточек, поля сгруппированы и скрываются, если не подходят.</figcaption>
+      </figure>
+    </section>
+
+    <section id="forms">
+      <div class="section-head">
+        <span class="section-num">03 / ШАГИ</span>
+        <h2>Каждое поле с подсказкой</h2>
+        <p>Наведите курсор на «?» рядом с полем — появится короткое объяснение. Ниже — полный список полей и их смысл.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Поле</th><th>Что делает</th><th>Когда видно</th></tr></thead>
+          <tbody>
+            <tr><td><code>Имя</code></td><td>Читаемое название узла в списке и на графе. По умолчанию «Узел №1», «Узел №2» и так далее.</td><td>Всегда</td></tr>
+            <tr><td><code>ID</code></td><td>Внутренний идентификатор в YAML и связях. Меняйте только если намеренно перестраиваете граф.</td><td>Всегда</td></tr>
+            <tr><td><code>Тип узла</code></td><td>Источник, фильтр, правило имени, правило содержимого, условие, объединение или вывод.</td><td>Всегда</td></tr>
+            <tr><td><code>Корень</code></td><td>Папка, откуда сканер берёт файлы. Пусто — используется рабочая папка.</td><td>Тип «Источник»</td></tr>
+            <tr><td><code>Обходить вложенные папки</code></td><td>Рекурсивный обход подпапок.</td><td>Тип «Источник»</td></tr>
+            <tr><td><code>Шаблон</code></td><td>Glob-маска имени, например <code>*.txt</code> или <code>report_*.docx</code>.</td><td>Тип «Фильтр»</td></tr>
+            <tr><td><code>Выражение</code></td><td>Дополнительное условие отбора файла, сохраняется в YAML.</td><td>Тип «Условие»</td></tr>
+            <tr><td><code>Режим</code></td><td>Замена, таблица, регистр, шаблон — для имени. Замена, удаление, без изменений — для содержимого.</td><td>Правила имени и содержимого</td></tr>
+            <tr><td><code>Регистр</code></td><td>Нижний, верхний, заглавные слова, snake_case, kebab-case.</td><td>Режим «Регистр»</td></tr>
+            <tr><td><code>Шаблон имени</code></td><td>Собирает имя из меток: <code>{name}</code>, <code>{ext}</code>, <code>{index}</code>, <code>{date}</code>, <code>{parent}</code>, <code>{hash}</code>.</td><td>Режим «Шаблон»</td></tr>
+            <tr><td><code>Найти</code></td><td>Текст или регулярное выражение. В режиме удаления ищется строка или абзац, который будет удалён целиком.</td><td>Замена / удаление</td></tr>
+            <tr><td><code>Заменить</code></td><td>На что меняется совпадение. В режиме удаления скрыто.</td><td>Только «Замена»</td></tr>
+            <tr><td><code>Область</code></td><td>Расширения файлов для правила содержимого: <code>txt, docx, xlsx</code>.</td><td>Правило содержимого: замена / удаление</td></tr>
+            <tr><td><code>Таблица</code></td><td>CSV или XLSX с парами «было → стало».</td><td>Режим «Таблица соответствий»</td></tr>
+            <tr><td><code>Режим таблицы</code></td><td>Точное совпадение всего имени или замена подстроки.</td><td>Режим «Таблица соответствий»</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid two" style="margin-top:16px">
+        <div class="card"><span class="kicker">ФЛАГИ</span><h3>Regex, регистр, область применения</h3><p><b>Regex</b> — считать «Найти» регулярным выражением. <b>Без регистра</b> — игнорировать регистр. <b>К имени</b>, <b>К расширению</b>, <b>К папке</b> — куда применять правило имени.</p></div>
+        <div class="card"><span class="kicker">ПОРЯДОК</span><h3>Перетаскивание строки</h3><p>Возьмите узел за маркер ⋮⋮ и переместите мышью вверх или вниз. После изменений нажмите «Предпросмотр», чтобы пересчитать план.</p></div>
+      </div>
+    </section>
+
+    <section id="nodes">
+      <div class="section-head">
+        <span class="section-num">04 / УЗЛЫ</span>
+        <h2>Все семь типов узлов</h2>
+        <p>Узел — один шаг цепочки. Связь в графе или порядок в YAML задают, что будет следующим.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Тип</th><th>Назначение</th><th>Ключевые параметры</th></tr></thead>
+          <tbody>
+            <tr><td><b>Источник папки</b><br><code>FolderSource</code></td><td>Откуда брать файлы.</td><td><code>root</code>, <code>recursive</code></td></tr>
+            <tr><td><b>Фильтр</b><br><code>Filter</code></td><td>Оставляет только подходящие файлы.</td><td><code>pattern</code>, например <code>*.txt</code></td></tr>
+            <tr><td><b>Правило имени</b><br><code>NameRule</code></td><td>Переименовывает файл или родительскую папку.</td><td><code>mode</code>, <code>find</code>, <code>replace</code>, <code>case</code>, <code>template</code></td></tr>
+            <tr><td><b>Правило содержимого</b><br><code>ContentRule</code></td><td>Заменяет или удаляет текст в DOCX, XLSX и текстовых файлах.</td><td><code>mode</code>, <code>scope</code>, <code>find</code>, <code>replace</code></td></tr>
+            <tr><td><b>Условие</b><br><code>Condition</code></td><td>Пропускает файл дальше только при выполнении условия.</td><td>условие из параметров узла</td></tr>
+            <tr><td><b>Объединение</b><br><code>Merge</code></td><td>Собирает результаты нескольких ветвей в один поток.</td><td>входящие связи</td></tr>
+            <tr><td><b>Вывод</b><br><code>Output</code></td><td>Конечная точка графа. Результат виден в таблице «Было → Стало».</td><td>входящие связи</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn"><p><b>Удаление — отдельный режим.</b> Выберите узел «Правило содержимого», режим «Удаление» и заполните «Найти». В DOCX удалится весь абзац, в текстовом файле — вся строка, в XLSX очистится ячейка.</p></div>
+    </section>
+
+    <section id="modes">
+      <div class="section-head">
+        <span class="section-num">05 / РЕЖИМЫ</span>
+        <h2>Все режимы правил</h2>
+        <p>Внутренние значения режимов показаны ниже — они используются в YAML. В интерфейсе они отображаются по-русски.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Режим</th><th>Где</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><td><code>replace</code> — замена</td><td>Имя, содержимое</td><td>Находит «Найти» и ставит «Заменить». Пример: <code>old_report.txt → new_report.txt</code>.</td></tr>
+            <tr><td><code>mapping</code> — таблица соответствий</td><td>Имя</td><td>Берёт пары из CSV/XLSX: точно или по подстроке.</td></tr>
+            <tr><td><code>case</code> — регистр</td><td>Имя</td><td>Применяет выбранный вариант из поля «Регистр».</td></tr>
+            <tr><td><code>lower</code>, <code>upper</code>, <code>title</code>, <code>snake</code>, <code>kebab</code></td><td>Имя</td><td>Прямое преобразование регистра и разделителей.</td></tr>
+            <tr><td><code>template</code> — шаблон</td><td>Имя</td><td>Собирает новое имя из меток. Пример: <code>{name}_{index}{ext}</code>.</td></tr>
+            <tr><td><code>delete</code> — удаление</td><td>Содержимое</td><td>Удаляет абзац DOCX, строку текста или значение ячейки XLSX целиком.</td></tr>
+            <tr><td><code>none</code> — без изменений</td><td>Имя, содержимое</td><td>Оставляет как есть. Полезно, чтобы временно отключить правило, не удаляя узел.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Шаблон имени</h3>
+      <pre><code>{name}_{index}{ext}
+{date}_{parent}_{hash}{ext}</code></pre>
+      <div class="grid two" style="margin-top:16px">
+        <div class="card"><span class="kicker">МЕТКИ</span><h3>Что подставляется</h3><p><code>{name}</code> — старое имя без расширения, <code>{ext}</code> — расширение, <code>{index}</code> — номер в пачке, <code>{date}</code> — дата, <code>{parent}</code> — папка, <code>{hash}</code> — короткий хэш.</p></div>
+        <div class="card"><span class="kicker">ПРИМЕР УДАЛЕНИЯ</span><h3>Удалить служебный абзац</h3><p>В документе есть абзац «Комиссия в составе…». Режим «Удаление», «Найти» = <code>Комиссия в составе</code> — абзац исчезнет вместе со всеми своими фрагментами.</p></div>
+      </div>
+    </section>
+
+    <section id="graph">
+      <div class="section-head">
+        <span class="section-num">06 / ГРАФ</span>
+        <h2>Связи вместо порядка в списке</h2>
+        <p>Граф удобен, когда правил несколько и часть из них применяется только к некоторым файлам.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><span class="kicker">СОЗДАНИЕ</span><h3>Добавить шаг</h3><p>Кнопки «+ Имя», «+ Текст», «+ Фильтр» создают узел. Перетащите узел мышью, чтобы разместить его.</p></div>
+        <div class="card"><span class="kicker">СВЯЗЬ</span><h3>Соединить узлы</h3><p>Потяните от выхода узла к входу следующего. Узлы без связи не попадут в цепочку.</p></div>
+      </div>
+      <figure class="figure">
+        <img src="assets/02-graph.png" alt="Режим «Граф» с узлами и связями">
+        <figcaption>Граф: источник → правило имени → правило содержимого → вывод. Справа — параметры выбранного узла.</figcaption>
+      </figure>
+    </section>
+
+    <section id="regex">
+      <div class="section-head">
+        <span class="section-num">07 / REGEX</span>
+        <h2>Проверка шаблона до применения</h2>
+        <p>Результат обновляется автоматически при вводе. Ошибка регулярного выражения показывается сразу под полем.</p>
+      </div>
+      <div class="grid three">
+        <div class="card"><span class="kicker">ПАТТЕРН</span><h3>Что ищем</h3><p>Например, <code>old_(.*)</code>. Флаги «Без регистра», «Многострочный» и «Точка включает перевод строки» меняют поведение поиска.</p></div>
+        <div class="card"><span class="kicker">ОБРАЗЕЦ</span><h3>На чем проверяем</h3><p>Введите строку вручную или нажмите «Взять имя файла», чтобы подставить имя выбранного файла из дерева.</p></div>
+        <div class="card"><span class="kicker">ЗАМЕНА</span><h3>Что получаем</h3><p>Например, <code>new_$1</code>. Кнопка «В правило» переносит паттерн в выбранный узел.</p></div>
+      </div>
+      <figure class="figure">
+        <img src="assets/03-regex.png" alt="Режим «Regex» с живым предпросмотром">
+        <figcaption>Regex: результат виден сразу, без построения плана и без изменения файлов. Страница прокручивается, если поля не помещаются.</figcaption>
+      </figure>
+    </section>
+
+    <section id="agent">
+      <div class="section-head">
+        <span class="section-num">08 / АГЕНТ</span>
+        <h2>OpenCode как помощник, не как исполнитель</h2>
+        <p>Агент может предложить YAML-сценарий. Stepler никогда не применяет его автоматически: вы нажимаете «Принять YAML после подтверждения» сами.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><span class="kicker">ЗАПРОС</span><h3>Опишите задачу</h3><p>Например: «Переименовать файлы old_ в new_ и удалить абзацы со словом Черновик». Ответ появится в области агента.</p></div>
+        <div class="card"><span class="kicker">ПОДТВЕРЖДЕНИЕ</span><h3>Два отдельных шага</h3><p>Сначала проверьте предложенный YAML. Потом кнопкой «Принять YAML после подтверждения» загрузите его в редактор. До «Предпросмотра» диск не меняется.</p></div>
+      </div>
+      <div class="note"><p>Если адрес локальный, Stepler сам поднимает <code>opencode serve --service</code> при запуске и ждёт ответа. Если исполняемый файл не найден, приложение продолжает работать автономно. Статус проверяется автоматически: зелёный — подключён, серый — запуск/проверка, красный — нет связи.</p></div>
+          <figure class="figure">
+        <img src="assets/07-agent.png" alt="Режим «Агент»: запрос, ответ и панель подключения">
+        <figcaption>Агент предлагает шаги словами. «Поставить в «Шаги»» заменяет текущие шаги, «Показать YAML» открывает их текстом.</figcaption>
+      </figure>
+</section>
+
+    <section id="settings">
+      <div class="section-head">
+        <span class="section-num">09 / НАСТРОЙКИ</span>
+        <h2>Тема, обход, история и модели</h2>
+        <p>«Настройки» внизу полосы режимов. Разделы: «Оформление», «Папки», «Обход файлов», «История изменений», «Агент», «Дерево файлов». Изменения сохраняются автоматически.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><span class="kicker">ОФОРМЛЕНИЕ И ОБХОД</span><h3>Тема, схема и глубина</h3><p>Тема «Системная» следует Windows. Семь цветовых схем, плотность и размер текста меняются сразу, без перезапуска. Глубина обхода <code>0</code> означает только выбранную папку. Исключения задаются шаблонами через точку с запятой: <code>*.bak; temp/**</code>.</p></div>
+        <div class="card"><span class="kicker">ПАПКИ</span><h3>Папка по умолчанию и история</h3><p>В разделе «Папки» задайте папку, которая открывается при запуске, — или нажмите «Сделать текущую папкой по умолчанию». История хранит 5, 10 или 20 последних папок; лишнюю можно убрать, а всю историю — очистить.</p></div>
+        <div class="card"><span class="kicker">БЕСПЛАТНЫЕ МОДЕЛИ</span><h3>Выбор модели OpenCode</h3><p>В разделе «Агент» есть список бесплатных моделей провайдера <code>opencode</code>: Big Pickle, MiMo V2.6 Flash Free, DeepSeek V4.1 Flash Free, Iceman, Beam, Flint 40B, Nemotron, Hy4 Flash и Tidepool. Кнопка «Обновить список» подтягивает актуальные модели с локального сервиса.</p></div>
+      </div>
+      <div class="badges" style="margin-top:18px">
+        <span class="badge free">opencode/big-pickle</span>
+        <span class="badge free">opencode/mimo-v2.6-flash-free</span>
+        <span class="badge free">opencode/deepseek-v4.1-flash-free</span>
+        <span class="badge free">opencode/iceman-free</span>
+        <span class="badge free">opencode/beam-free</span>
+        <span class="badge free">opencode/flint-40b-free</span>
+        <span class="badge free">opencode/nemotron-3.5-super-vl-free</span>
+        <span class="badge free">opencode/nemotron-3.5-lightning-free</span>
+        <span class="badge free">opencode/hy4-flash-free</span>
+        <span class="badge free">opencode/tidepool-alpha-free</span>
+      </div>
+      <figure class="figure">
+        <img src="assets/04-settings.png" alt="Настройки, раздел «Папки»: папка по умолчанию и история папок">
+        <figcaption>Настройки → «Папки»: папка, которая открывается при запуске, и история последних папок.</figcaption>
+      </figure>
+      <details>
+        <summary>Адрес, пользователь и пароль</summary>
+        <p>По умолчанию используется <code>http://127.0.0.1:4096</code> и пользователь <code>opencode</code>. Если пароль не задан, он берётся из переменных окружения OpenCode или из файла настроек сервиса.</p>
+      </details>
+    </section>
+
+    <section id="panels">
+      <div class="section-head">
+        <span class="section-num">10 / РЕЗУЛЬТАТ</span>
+        <h2>Окно без лишних панелей</h2>
+        <p>Слева — полоса режимов, в центре — выбранный режим, внизу — панель «Результат». Расположение фиксированное, ничего не нужно собирать заново.</p>
+      </div>
+      <div class="grid three">
+        <div class="card"><span class="kicker">РЕЖИМЫ</span><h3>Полоса слева</h3><p>Один щелчок переключает режим. Подписи под значками можно выключить в настройках — полоса станет уже.</p></div>
+        <div class="card"><span class="kicker">РАЗМЕР</span><h3>Высота панели</h3><p>Тяните верхнюю границу панели «Результат». Высота сохраняется между запусками.</p></div>
+        <div class="card"><span class="kicker">СВЕРНУТЬ</span><h3>Заголовок панели</h3><p>Щелчок по «Результат» сворачивает и раскрывает панель. После «Предпросмотра» она раскрывается сама, если это включено в настройках.</p></div>
+      </div>
+      <figure class="figure">
+        <img src="assets/06-result.png" alt="Панель «Результат» с таблицей «Было → Стало»">
+        <figcaption>Панель «Результат» после «Предпросмотра»: фильтр по статусу, поиск, колонки «Было» и «Стало», справа — структура документа.</figcaption>
+      </figure>
+      <h3>Вид дерева файлов</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Настройка</th><th>Эффект</th></tr></thead>
+          <tbody>
+            <tr><td>Группировать по папкам</td><td>Строит вложенные узлы по папкам вместо плоского списка.</td></tr>
+            <tr><td>Показывать полный путь</td><td>Выводит путь целиком в колонках «Было» и «Стало». По умолчанию выключено — видны только имена файлов.</td></tr>
+            <tr><td>Колонка «Статус»</td><td>Без изменений / Изменён / Конфликт / Ошибка.</td></tr>
+            <tr><td>Колонка «Правок»</td><td>Сколько правок содержимого запланировано для файла.</td></tr>
+            <tr><td>Колонка «Причина»</td><td>Почему файл попал в список или почему применение заблокировано.</td></tr>
+            <tr><td>Раскрывать папки сразу</td><td>После пересчёта плана все папки раскрыты.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><p>Высота панели и вид дерева сохраняются между запусками. Структура документа остаётся доступна только для чтения: абзацы показываются как <code>paragraph[n]</code>, а текстовые фрагменты — как <code>paragraph[n].text[m]</code>.</p></div>
+    </section>
+
+    <section id="safety">
+      <div class="section-head">
+        <span class="section-num">11 / ПРОГРЕСС И БЕЗОПАСНОСТЬ</span>
+        <h2>Что происходит при применении</h2>
+        <p>В нижней панели всегда видна шкала с процентами. После завершения появляется раскрывающийся отчёт.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><span class="kicker">ОТЧЁТ</span><h3>Что в нём написано</h3><p>Время завершения, номер транзакции, сколько файлов изменено и переименовано, сколько правок содержимого внесено и где лежат бэкапы: <code>.stepler/backups/…</code>.</p></div>
+        <div class="card"><span class="kicker">ОТКАТ</span><h3>«Отменить» и «Повторить»</h3><p>«Отменить» восстанавливает состояние «до» из бэкапа. «Повторить» возвращает состояние «после». История переживает перезапуск программы.</p></div>
+      </div>
+      <div class="warn"><p><b>Конфликты блокируют применение.</b> Если два правила дают файлу разные имена или имя уже занято, статус становится «Конфликт» — исправьте правило до нажатия «Применить».</p></div>
+      <figure class="figure">
+        <img src="assets/05-help.png" alt="Режим «Справка» с адресом локальной веб-страницы">
+        <figcaption>Справка открывается как обычная веб-страница на локальном адресе и содержит те же скриншоты.</figcaption>
+      </figure>
+      <details>
+        <summary>Ограничения первой версии</summary>
+        <p>До 1000 файлов за запуск. PDF не поддерживается. Служебные папки пропускаются. Редактирование напрямую в дереве структуры документа запрещено — правки задаются правилами.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>Stepler · справка работает локально и не отправляет данные в интернет</footer>
+</body>
+</html>

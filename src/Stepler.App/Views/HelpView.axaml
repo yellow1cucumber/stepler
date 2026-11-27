@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             x:Class="Stepler.App.Views.HelpView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="820" Margin="{DynamicResource PagePadding}" Spacing="16">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="title" Text="Справка"/>
+                <TextBlock Classes="body muted" Text="{Binding Description}" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                        <c:Icon Kind="help" Foreground="{DynamicResource AccentText}" HorizontalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Classes="section" Text="Подробная справка со снимками экрана"/>
+                        <TextBlock Classes="hint" Text="{Binding HelpUrl}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="secondary" Content="Открыть в браузере" Click="OpenWebHelpClick"
+                            VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding HelpSections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:HelpSection">
+                        <Border Classes="card" Margin="0,0,0,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="{Binding Title}" Classes="section"/>
+                                <TextBlock Text="{Binding Body}" Classes="body" TextWrapping="Wrap"/>
+                                <Border Classes="inset"
+                                        IsVisible="{Binding Example, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{Binding Example}" FontFamily="Cascadia Mono,Consolas,Monospace"
+                                               FontSize="13" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

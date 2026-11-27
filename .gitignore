@@ -1,0 +1,9 @@
+bin/
+obj/
+publish/
+artifacts/
+.superpowers/
+.vs/
+.idea/
+*.user
+graphify-out/

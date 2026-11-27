@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             xmlns:edit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             x:Class="Stepler.App.Views.YamlView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <Border Classes="card" Padding="0" Margin="{DynamicResource PagePadding}" ClipToBounds="True">
+        <DockPanel>
+            <!-- graph.yaml · состояние проверки · Копировать · Сохранить · Применить -->
+            <Border DockPanel.Dock="Top" Padding="16,10" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Kind="file" Foreground="{DynamicResource Text2}"/>
+                        <TextBlock Text="graph.yaml" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="chip success" Margin="12,0,0,0" IsVisible="{Binding YamlIsValid}">
+                        <TextBlock x:Name="YamlCheck" Text="{Binding YamlCheckText}"/>
+                    </Border>
+                    <Border Grid.Column="1" Classes="chip danger" Margin="12,0,0,0" IsVisible="{Binding !YamlIsValid}" MaxWidth="460">
+                        <TextBlock Text="{Binding YamlCheckText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding YamlCheckText}"/>
+                    </Border>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="flat small" Click="CopyClick" ToolTip.Tip="Скопировать текст графа">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Icon Kind="copy" Width="16" Height="16"/><TextBlock Text="Копировать" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="flat small" Content="Сохранить файл" Click="SaveClick"/>
+                        <Button Classes="primary small" Content="Применить YAML" Command="{Binding ApplyYamlCommand}"
+                                ToolTip.Tip="Заменить шаги текстом из редактора"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <edit:TextEditor x:Name="YamlEditor" Padding="8,8,0,0"
+                             FontFamily="Cascadia Mono,Consolas,Monospace" FontSize="13"
+                             ShowLineNumbers="True" WordWrap="False"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             Background="{DynamicResource Surface}" Foreground="{DynamicResource Text}"
+                             LineNumbersForeground="{DynamicResource Text3}"/>
+        </DockPanel>
+    </Border>
+</UserControl>

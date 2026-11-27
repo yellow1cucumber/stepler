@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:models="using:Stepler.Core.Models"
+             x:Class="Stepler.App.Views.StructureView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <DockPanel Margin="16,12">
+        <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,8">
+            <TextBlock Classes="section" Text="Структура документа"/>
+            <TextBlock Classes="hint" Text="Выберите файл слева, чтобы увидеть его части и правки. Только для чтения."/>
+        </StackPanel>
+        <TreeView ItemsSource="{Binding Structure}" Background="Transparent">
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate DataType="models:StructureNode" ItemsSource="{Binding Children}">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis"/>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             x:Class="Stepler.App.Views.Shell.ActivityRail"
+             x:DataType="vm:MainWindowViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.rail" x:DataType="vm:MainWindowViewModel">
+            <Setter Property="Command" Value="{Binding SetEditorModeCommand}"/>
+            <Setter Property="Padding" Value="0,8"/>
+        </Style>
+        <Style Selector="Button.rail c|Icon">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+        </Style>
+        <Style Selector="Button.rail TextBlock" x:DataType="vm:MainWindowViewModel">
+            <Setter Property="IsVisible" Value="{Binding ShowRailLabels}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border x:Name="RailRoot" Width="{Binding RailWidth}" Background="{DynamicResource Surface}"
+            BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0" Padding="8,12">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Spacing="4">
+                <Button x:Name="RailItem_5" Classes="rail" CommandParameter="5" ToolTip.Tip="Настройки"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=5}">
+                    <StackPanel Spacing="4"><c:Icon Kind="settings"/><TextBlock Text="Настройки"/></StackPanel>
+                </Button>
+                <Button x:Name="RailItem_6" Classes="rail" CommandParameter="6" ToolTip.Tip="Справка"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=6}">
+                    <StackPanel Spacing="4"><c:Icon Kind="help"/><TextBlock Text="Справка"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel Spacing="4">
+                <Button x:Name="RailItem_0" Classes="rail" CommandParameter="0" ToolTip.Tip="Шаги — цепочка правил"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=0}">
+                    <StackPanel Spacing="4"><c:Icon Kind="steps"/><TextBlock Text="Шаги"/></StackPanel>
+                </Button>
+                <Button x:Name="RailItem_1" Classes="rail" CommandParameter="1" ToolTip.Tip="Граф — те же шаги на холсте"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=1}">
+                    <StackPanel Spacing="4"><c:Icon Kind="graph"/><TextBlock Text="Граф"/></StackPanel>
+                </Button>
+                <Button x:Name="RailItem_2" Classes="rail" CommandParameter="2" ToolTip.Tip="Агент — правила по описанию"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=2}">
+                    <StackPanel Spacing="4"><c:Icon Kind="agent"/><TextBlock Text="Агент"/></StackPanel>
+                </Button>
+                <Button x:Name="RailItem_3" Classes="rail" CommandParameter="3" ToolTip.Tip="YAML — текст графа"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=3}">
+                    <StackPanel Spacing="4"><c:Icon Kind="code"/><TextBlock Text="YAML"/></StackPanel>
+                </Button>
+                <Button x:Name="RailItem_4" Classes="rail" CommandParameter="4" ToolTip.Tip="Regex — проверка выражений"
+                        Classes.active="{Binding EditorMode, Converter={x:Static c:Converters.Is}, ConverterParameter=4}">
+                    <StackPanel Spacing="4"><c:Icon Kind="regex"/><TextBlock Text="Regex"/></StackPanel>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

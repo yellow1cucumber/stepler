@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             xmlns:views="using:Stepler.App.Views"
+             x:Class="Stepler.App.Views.Shell.ResultDrawer"
+             x:DataType="vm:MainWindowViewModel">
+    <DockPanel Background="{DynamicResource Surface}">
+        <!-- Строка 48 px: щелчок раскрывает и сворачивает панель. -->
+        <Border x:Name="ResultHeader" DockPanel.Dock="Top" Height="48" Padding="20,0"
+                BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button x:Name="ResultToggle" Classes="flat" Padding="8,0" Command="{Binding ToggleResultCommand}"
+                        ToolTip.Tip="Показать или скрыть результат предпросмотра">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <c:Icon Kind="up" IsVisible="{Binding !IsResultOpen}"/>
+                        <c:Icon Kind="down" IsVisible="{Binding IsResultOpen}"/>
+                        <TextBlock Text="Результат" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Text}"/>
+                    </StackPanel>
+                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0" VerticalAlignment="Center">
+                    <Border Classes="chip" IsVisible="{Binding !HasPlan}">
+                        <TextBlock Text="Предпросмотр ещё не построен"/>
+                    </Border>
+                    <Border Classes="chip success" IsVisible="{Binding HasPlan}">
+                        <TextBlock Text="{Binding ChangedText}"/>
+                    </Border>
+                    <Border Classes="chip warning" IsVisible="{Binding HasConflicts}">
+                        <TextBlock Text="{Binding ConflictText}"/>
+                    </Border>
+                    <Border Classes="chip danger" IsVisible="{Binding HasErrors}">
+                        <TextBlock Text="{Binding ErrorText}"/>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsBusy}">
+                        <ProgressBar Minimum="0" Maximum="100" Width="160" Height="6" MinWidth="0"
+                                     Value="{Binding ProgressPercent}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}" FontSize="13"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding ProgressText}" FontSize="13" Foreground="{DynamicResource Text3}"
+                               VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding IsBusy}"/>
+                    <TextBlock Text="Нажмите «Предпросмотр», чтобы увидеть изменения до применения" FontSize="13"
+                               Foreground="{DynamicResource Text3}" VerticalAlignment="Center">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!HasPlan"/>
+                                <Binding Path="!IsBusy"/>
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                    <Button Classes="flat small" Content="Отчёт о работе" IsVisible="{Binding HasReport}">
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedRight">
+                                <ScrollViewer MaxHeight="320" MaxWidth="640">
+                                    <SelectableTextBlock Classes="mono" Text="{Binding ReportText}" TextWrapping="Wrap"/>
+                                </ScrollViewer>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Раскрытая панель: дерево «было → стало» и структура документа, между ними разделитель. -->
+        <Grid x:Name="ResultBody" IsVisible="{Binding IsResultOpen}" ColumnDefinitions="*,Auto,400"
+              Background="{DynamicResource Surface}">
+            <views:FileTreeView x:Name="FileTreePanel"/>
+            <GridSplitter Grid.Column="1" Width="5" ResizeDirection="Columns" Background="Transparent"/>
+            <Border Grid.Column="2" BorderBrush="{DynamicResource Border}" BorderThickness="1,0,0,0">
+                <views:StructureView x:Name="StructurePanel"/>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

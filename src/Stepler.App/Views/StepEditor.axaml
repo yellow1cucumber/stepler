@@ -1,0 +1,253 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             x:Class="Stepler.App.Views.StepEditor"
+             x:DataType="vm:MainWindowViewModel"
+             xmlns:views="using:Stepler.App.Views"
+             x:CompileBindings="False">
+    <!-- Редактор выбранного шага. В «Шагах» — по центру до 760 px, в «Графе» — узкий инспектор (Compact). -->
+    <UserControl.Styles>
+        <Style Selector="StackPanel.field">
+            <Setter Property="Spacing" Value="0"/>
+        </Style>
+        <Style Selector="views|StepEditor.compact TextBlock.title">
+            <Setter Property="FontSize" Value="18"/>
+        </Style>
+        <Style Selector="views|StepEditor ItemsControl#ExampleWide">
+            <Setter Property="IsVisible" Value="{Binding HasStepExample}"/>
+        </Style>
+        <Style Selector="views|StepEditor.compact ItemsControl#ExampleWide, views|StepEditor ItemsControl#ExampleNarrow">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="views|StepEditor.compact ItemsControl#ExampleNarrow">
+            <Setter Property="IsVisible" Value="{Binding HasStepExample}"/>
+        </Style>
+        <Style Selector="StackPanel.sectionBody">
+            <Setter Property="Spacing" Value="{DynamicResource GapL}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel x:Name="EditorRoot" Spacing="{DynamicResource GapL}" IsVisible="{Binding HasSelectedNode}">
+        <!-- Шапка: тип, «Шаг N из M», имя, включён, меню ⋯ -->
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Top">
+                <c:Icon Kind="{Binding SelectedNode.Type, Converter={x:Static c:Converters.NodeIcon}}" Width="22" Height="22"
+                        HorizontalAlignment="Center" Foreground="{DynamicResource AccentText}"/>
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="4" Margin="14,0,12,0" VerticalAlignment="Center">
+                <WrapPanel>
+                    <TextBlock x:Name="StepPosition" Classes="hint" Text="{Binding StepPositionText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Border Classes="chip accent">
+                        <TextBlock Text="{Binding SelectedNode.TypeTitle}"/>
+                    </Border>
+                </WrapPanel>
+                <TextBlock Classes="title" Text="{Binding SelectedNode.DisplayName}" TextWrapping="Wrap"/>
+            </StackPanel>
+            <ToggleSwitch x:Name="EnabledSwitch" Grid.Column="2" IsChecked="{Binding NodeEnabled}" OnContent="Включён" OffContent="Выключен"
+                          VerticalAlignment="Center" Margin="0,0,8,0"
+                          ToolTip.Tip="Выключенный шаг пропускается при построении плана."/>
+            <Button x:Name="StepMenuButton" Grid.Column="3" Classes="iconBtn" VerticalAlignment="Center" ToolTip.Tip="Имя, ID, тип, удаление">
+                <c:Icon Kind="dots"/>
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Width="320" Spacing="12">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Имя"/>
+                                <TextBox Text="{Binding NodeName}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="ID в graph.yaml и связях"/>
+                                <TextBox Text="{Binding NodeId}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Тип шага"/>
+                                <ComboBox ItemsSource="{Binding NodeTypes}" SelectedItem="{Binding SelectedNodeType}"/>
+                            </StackPanel>
+                            <Border Classes="hline"/>
+                            <Button Classes="flat danger" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Command="{Binding RemoveNodeCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Kind="trash"/><TextBlock Text="Удалить шаг" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+        <TextBlock Classes="body muted" Text="{Binding NodeTypeDescription}"/>
+
+        <!-- Режим -->
+        <Border Classes="card" IsVisible="{Binding HasMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Что делает шаг"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Режим"/>
+                    <ComboBox ItemsSource="{Binding CaseModes}" SelectedItem="{Binding SelectedNodeMode}"/>
+                    <TextBlock Classes="hint" Text="{Binding NodeModeDescription}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsFolderSourceMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Источник"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Корневая папка"/>
+                    <TextBox x:Name="NodeRootBox" Text="{Binding NodeRoot}" Watermark="{Binding NodeRootHint}"/>
+                    <TextBlock Classes="hint" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Text="Оставьте пустым, чтобы брать файлы из рабочей папки — она выбрана кнопкой вверху окна."/>
+                </StackPanel>
+                <CheckBox Content="Обходить вложенные папки" IsChecked="{Binding NodeRecursive}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsFilterMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Фильтр"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Шаблон имени"/>
+                    <TextBox Text="{Binding NodePattern}" Watermark="*.txt"/>
+                    <TextBlock Classes="hint" Text="Например, *.txt или report_*.docx." Margin="0,6,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsConditionMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Условие"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Выражение"/>
+                    <TextBox Text="{Binding NodeCondition}" Watermark="например, size > 0"/>
+                    <TextBlock Classes="hint" Text="Дополнительное условие отбора файла. Сохраняется в graph.yaml." Margin="0,6,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsReplaceMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Поиск и замена"/>
+                <Grid x:Name="FindReplaceGrid" ColumnDefinitions="*,16,*">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Найти"/>
+                        <TextBox Text="{Binding NodeFind}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" IsVisible="{Binding IsReplaceTextMode}">
+                        <TextBlock Classes="label" Text="Заменить на"/>
+                        <TextBox Text="{Binding NodeReplace}"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Classes="hint" Text="Будут удалены целые абзацы DOCX или строки текста, где найдено совпадение."
+                           IsVisible="{Binding IsDeleteMode}"/>
+                <WrapPanel IsVisible="{Binding IsRegexOptionsMode}">
+                    <CheckBox Content="Регулярное выражение" IsChecked="{Binding NodeIsRegex}" Margin="0,0,20,0"/>
+                    <CheckBox Content="Без учёта регистра" IsChecked="{Binding NodeIgnoreCase}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsScopeMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Где применять"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Типы файлов"/>
+                    <TextBox Text="{Binding NodeScope}" Watermark="txt, docx, xlsx"/>
+                    <TextBlock Classes="hint" Text="Расширения через запятую." Margin="0,6,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsNameTargetMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Что переименовывать"/>
+                <WrapPanel>
+                    <CheckBox Content="Имя файла" IsChecked="{Binding NodeApplyToName}" Margin="0,0,20,0"/>
+                    <CheckBox Content="Расширение" IsChecked="{Binding NodeApplyToExtension}" Margin="0,0,20,0"/>
+                    <CheckBox Content="Папку" IsChecked="{Binding NodeApplyToParent}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsCaseMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Регистр"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Вариант регистра и разделителей"/>
+                    <ComboBox ItemsSource="{Binding CaseVariants}" SelectedItem="{Binding SelectedNodeCase}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsTemplateMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Шаблон имени"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Шаблон"/>
+                    <TextBox Text="{Binding NodeTemplate}" Watermark="{}{name}_{index}{ext}"/>
+                    <TextBlock Classes="hint" Margin="0,6,0,0"
+                               Text="Метки: {name} — старое имя, {ext} — расширение, {index} — номер, {date} — дата, {parent} — папка, {hash} — хеш."/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsMappingMode}">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Таблица соответствий"/>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Файл CSV или XLSX: слева «было», справа «стало»"/>
+                    <Grid ColumnDefinitions="*,8,Auto">
+                        <TextBox Text="{Binding NodeMappingFile}" Watermark="mapping.csv / mapping.xlsx"/>
+                        <Button Grid.Column="2" Classes="secondary" Content="Выбрать…" Click="PickMappingFileClick"/>
+                    </Grid>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="Совпадение"/>
+                    <ComboBox ItemsSource="{Binding MappingModes}" SelectedItem="{Binding SelectedMappingMode}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsPassiveNode}">
+            <TextBlock Classes="body muted" Text="У этого шага нет параметров: он нужен только для связей в графе."/>
+        </Border>
+
+        <!-- Пример из уже построенного плана -->
+        <Border x:Name="ExampleCard" Classes="card">
+            <StackPanel Classes="sectionBody">
+                <TextBlock Classes="section" Text="Пример"/>
+                <TextBlock x:Name="ExampleHint" Classes="hint" IsVisible="{Binding !HasStepExample}"
+                           Text="Нажмите «Предпросмотр», чтобы увидеть, как изменятся файлы."/>
+                <ItemsControl x:Name="ExampleNarrow" ItemsSource="{Binding StepExample}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ExampleRow">
+                            <StackPanel Spacing="4" Margin="0,4">
+                                <Border Classes="inset">
+                                    <TextBlock Classes="mono" Text="{Binding Before}" TextWrapping="Wrap"/>
+                                </Border>
+                                <Border Classes="inset" Background="{DynamicResource SuccessSoft}">
+                                    <TextBlock Classes="mono" Text="{Binding After, StringFormat='→ {0}'}" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl x:Name="ExampleWide" ItemsSource="{Binding StepExample}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ExampleRow">
+                            <Grid ColumnDefinitions="*,Auto,*" Margin="0,4">
+                                <Border Classes="inset">
+                                    <TextBlock Classes="mono" Text="{Binding Before}" TextWrapping="Wrap"/>
+                                </Border>
+                                <c:Icon Grid.Column="1" Kind="arrow" Margin="10,0" Foreground="{DynamicResource Text3}"/>
+                                <Border Grid.Column="2" Classes="inset" Background="{DynamicResource SuccessSoft}">
+                                    <TextBlock Classes="mono" Text="{Binding After}" TextWrapping="Wrap" Foreground="{DynamicResource Text}"/>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

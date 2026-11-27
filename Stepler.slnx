@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Stepler.Agent/Stepler.Agent.csproj" />
+    <Project Path="src/Stepler.App/Stepler.App.csproj" />
+    <Project Path="src/Stepler.Core/Stepler.Core.csproj" />
+    <Project Path="src/Stepler.Documents/Stepler.Documents.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Stepler.Tests/Stepler.Tests.csproj" />
+  </Folder>
+</Solution>

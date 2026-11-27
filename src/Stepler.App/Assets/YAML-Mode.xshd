@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="YAML" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#7C8798" fontStyle="Italic" />
+  <Color name="Key" foreground="#4B7FE8" fontWeight="Bold" />
+  <Color name="String" foreground="#B5651D" />
+  <Color name="Value" foreground="#8A45B8" fontWeight="Bold" />
+  <Color name="Number" foreground="#18805C" />
+  <Color name="Marker" foreground="#A84A12" fontWeight="Bold" />
+
+  <RuleSet ignoreCase="false">
+    <Span begin="\s*#.*$" color="Comment" />
+    <Span begin="&quot;" end="&quot;" color="String" />
+    <Span begin="'" end="'" color="String" />
+
+    <Keywords color="Value">
+      <Word>FolderSource</Word>
+      <Word>Filter</Word>
+      <Word>NameRule</Word>
+      <Word>ContentRule</Word>
+      <Word>Condition</Word>
+      <Word>Merge</Word>
+      <Word>Output</Word>
+      <Word>replace</Word>
+      <Word>mapping</Word>
+      <Word>case</Word>
+      <Word>template</Word>
+      <Word>none</Word>
+      <Word>lower</Word>
+      <Word>upper</Word>
+      <Word>title</Word>
+      <Word>snake</Word>
+      <Word>kebab</Word>
+      <Word>exact</Word>
+      <Word>contains</Word>
+    </Keywords>
+
+    <Rule color="Number">\b(?:true|false|null|yes|no|on|off)\b</Rule>
+    <Rule color="Number">\b\d+(?:\.\d+)?\b</Rule>
+    <Rule color="Key">^\s*(?:-\s*)?[A-Za-z_][\w.-]*(?=\s*:)</Rule>
+    <Rule color="Marker">^\s*(?:---|\.\.\.)\s*$</Rule>
+  </RuleSet>
+</SyntaxDefinition>

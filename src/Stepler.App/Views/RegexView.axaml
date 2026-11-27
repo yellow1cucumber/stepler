@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             x:Class="Stepler.App.Views.RegexView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="820" Margin="{DynamicResource PagePadding}" Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="title" Text="Regex"/>
+                <TextBlock Classes="body muted" TextWrapping="Wrap"
+                           Text="Проверьте регулярное выражение на примере. Результат обновляется сразу при вводе."/>
+            </StackPanel>
+
+            <Border Classes="card">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="section" Text="Шаблон и замена"/>
+                    <Grid ColumnDefinitions="*,16,*">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="Шаблон"/>
+                            <TextBox Text="{Binding Pattern}" Classes="mono" FontFamily="Cascadia Mono,Consolas,Monospace"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="label" Text="Замена"/>
+                            <TextBox Text="{Binding Replacement}" FontFamily="Cascadia Mono,Consolas,Monospace"/>
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel>
+                        <CheckBox Content="Без учёта регистра" IsChecked="{Binding RegexIgnoreCase}" Margin="0,0,20,0"/>
+                        <CheckBox Content="Многострочный" IsChecked="{Binding RegexMultiline}" Margin="0,0,20,0"/>
+                        <CheckBox Content="Точка включает перевод строки" IsChecked="{Binding RegexSingleline}"/>
+                    </WrapPanel>
+                    <WrapPanel>
+                        <Button Classes="primary" Content="В правило" Margin="0,0,8,0" Command="{Binding SaveRegexToRuleCommand}"
+                                ToolTip.Tip="Записать шаблон и замену в выбранный шаг"/>
+                        <Button Classes="secondary" Content="Взять имя файла" Command="{Binding UseSampleFromSelectionCommand}"
+                                ToolTip.Tip="Подставить имя выбранного файла как тестовый текст"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="section" Text="Тестовый текст"/>
+                    <TextBox Text="{Binding Sample}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80"
+                             FontFamily="Cascadia Mono,Consolas,Monospace"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="section" Text="После замены"/>
+                    <Border Classes="inset">
+                        <SelectableTextBlock Text="{Binding RegexResult}" TextWrapping="Wrap" FontFamily="Cascadia Mono,Consolas,Monospace"/>
+                    </Border>
+                    <TextBlock Text="{Binding RegexError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"
+                               IsVisible="{Binding RegexError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

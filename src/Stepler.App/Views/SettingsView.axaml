@@ -1,0 +1,321 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             x:Class="Stepler.App.Views.SettingsView"
+             x:DataType="vm:MainWindowViewModel"
+             x:CompileBindings="False">
+    <UserControl.Styles>
+        <Style Selector="ListBox#SettingsNav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ListBox#SettingsNav ListBoxItem">
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="MinHeight" Value="{DynamicResource ControlHeightSm}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style Selector="ListBox#SettingsNav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Hover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        </Style>
+        <Style Selector="ListBox#SettingsNav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox#SettingsNav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="220,*">
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+            <StackPanel Margin="16,24" Spacing="12">
+                <TextBlock Classes="title" Text="Настройки" Margin="8,0,0,4"/>
+                <ListBox x:Name="SettingsNav" SelectedIndex="0">
+                    <ListBoxItem Content="Оформление"/>
+                    <ListBoxItem Content="Папки"/>
+                    <ListBoxItem Content="Обход файлов"/>
+                    <ListBoxItem Content="История изменений"/>
+                    <ListBoxItem Content="Агент"/>
+                    <ListBoxItem Content="Дерево файлов"/>
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+            <Panel MaxWidth="820" Margin="{DynamicResource PagePadding}" HorizontalAlignment="Stretch">
+
+                <!-- Оформление -->
+                <StackPanel x:Name="SettingsSection_0" Spacing="16"
+                            IsVisible="{Binding #SettingsNav.SelectedIndex, Converter={x:Static c:Converters.Is}, ConverterParameter=0}">
+                    <TextBlock Classes="title" Text="Оформление"/>
+                    <Border Classes="card">
+                        <StackPanel Spacing="20">
+                            <Grid ColumnDefinitions="*,24,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="Тема"/>
+                                    <TextBlock Classes="hint" Text="Системная — как в Windows."/>
+                                </StackPanel>
+                                <ListBox Grid.Column="2" Classes="segmented" SelectedIndex="{Binding ThemeIndex}" VerticalAlignment="Center">
+                                    <ListBoxItem Content="Системная"/>
+                                    <ListBoxItem Content="Светлая"/>
+                                    <ListBoxItem Content="Тёмная"/>
+                                </ListBox>
+                            </Grid>
+                            <Border Classes="hline"/>
+                            <Grid ColumnDefinitions="*,24,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="Плотность"/>
+                                    <TextBlock Classes="hint" Text="Высота полей и отступы между элементами."/>
+                                </StackPanel>
+                                <ListBox Grid.Column="2" Classes="segmented" SelectedIndex="{Binding DensityIndex}" VerticalAlignment="Center">
+                                    <ListBoxItem Content="Компактно"/>
+                                    <ListBoxItem Content="Обычно"/>
+                                    <ListBoxItem Content="Просторно"/>
+                                </ListBox>
+                            </Grid>
+                            <Border Classes="hline"/>
+                            <Grid ColumnDefinitions="*,24,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="Размер текста"/>
+                                    <TextBlock Classes="hint" Text="Масштаб всего окна."/>
+                                </StackPanel>
+                                <ListBox Grid.Column="2" Classes="segmented" SelectedIndex="{Binding UiScaleIndex}" VerticalAlignment="Center">
+                                    <ListBoxItem Content="90%"/>
+                                    <ListBoxItem Content="100%"/>
+                                    <ListBoxItem Content="110%"/>
+                                    <ListBoxItem Content="125%"/>
+                                </ListBox>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Цветовая схема"/>
+                                <TextBlock Classes="hint" Text="Акцентный цвет кнопок, выделения и связей графа."/>
+                            </StackPanel>
+                            <ItemsControl x:Name="SchemeTiles" ItemsSource="{Binding SchemeTiles}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SchemeTile">
+                                        <Button Classes="schemeTile" Classes.active="{Binding IsActive}" Margin="0,0,10,10"
+                                                Tag="{Binding Key}"
+                                                Command="{Binding $parent[UserControl].DataContext.SetColorSchemeCommand}"
+                                                CommandParameter="{Binding Key}">
+                                            <StackPanel Spacing="8">
+                                                <Border Height="56" CornerRadius="8" Background="{Binding Bg}" Padding="8">
+                                                    <Border CornerRadius="5" Background="{Binding Surface}" Padding="6">
+                                                        <StackPanel Spacing="5">
+                                                            <Border Height="5" Width="44" CornerRadius="2" Background="{Binding Accent}" HorizontalAlignment="Left"/>
+                                                            <Border Height="5" Width="64" CornerRadius="2" Background="{Binding Bg}" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Border>
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <Ellipse Width="10" Height="10" Fill="{Binding Accent}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="8,0,0,0" FontSize="13"
+                                                               VerticalAlignment="Center" Foreground="{DynamicResource Text}"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="20">
+                            <Grid ColumnDefinitions="*,24,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="Подписи в полосе режимов"/>
+                                    <TextBlock Classes="hint" Text="Без подписей полоса уже, названия — во всплывающих подсказках."/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="2" IsChecked="{Binding ShowRailLabels}" OnContent="" OffContent="" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Border Classes="hline"/>
+                            <Grid ColumnDefinitions="*,24,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="Открывать результат после предпросмотра"/>
+                                    <TextBlock Classes="hint" Text="Панель «Результат» раскрывается сама, когда план готов."/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="2" IsChecked="{Binding AutoOpenResults}" OnContent="" OffContent="" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Папки -->
+                <StackPanel x:Name="SettingsSection_1" Spacing="16"
+                            IsVisible="{Binding #SettingsNav.SelectedIndex, Converter={x:Static c:Converters.Is}, ConverterParameter=1}">
+                    <TextBlock Classes="title" Text="Папки"/>
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Папка по умолчанию"/>
+                                <TextBlock Classes="hint" TextWrapping="Wrap"
+                                           Text="Открывается при запуске программы. Если поле пустое или папки нет на диске — открывается последняя рабочая папка."/>
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,8,Auto">
+                                <TextBox x:Name="DefaultFolderBox" Text="{Binding DefaultFolder}" Watermark="Не задана — последняя рабочая папка"/>
+                                <Button Grid.Column="2" Classes="secondary" Content="Выбрать…" Click="PickDefaultFolderClick"/>
+                            </Grid>
+                            <WrapPanel>
+                                <Button Classes="flat small" Content="Сделать текущую папкой по умолчанию" Margin="0,0,8,0"
+                                        Command="{Binding UseCurrentFolderAsDefaultCommand}" IsEnabled="{Binding HasFolder}"/>
+                                <Button Classes="flat small" Content="Сбросить" Command="{Binding ResetDefaultFolderCommand}"
+                                        IsVisible="{Binding HasDefaultFolder}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,24,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="История папок"/>
+                                    <TextBlock Classes="hint" TextWrapping="Wrap"
+                                           Text="Папки, с которыми вы работали. Они же в меню кнопки с путём вверху окна."/>
+                                </StackPanel>
+                                <ListBox Grid.Column="2" Classes="segmented" SelectedIndex="{Binding RecentFoldersLimitIndex}" VerticalAlignment="Center">
+                                    <ListBoxItem Content="5"/>
+                                    <ListBoxItem Content="10"/>
+                                    <ListBoxItem Content="20"/>
+                                </ListBox>
+                            </Grid>
+                            <TextBlock Classes="hint" Text="История пуста. Папка попадает сюда, когда вы её выбираете."
+                                       IsVisible="{Binding !HasRecentFolders}"/>
+                            <ItemsControl x:Name="FolderHistoryList" ItemsSource="{Binding RecentFolders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Classes="inset" Margin="0,0,0,6" Padding="12,6,6,6">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                <c:Icon Kind="folder" Foreground="{DynamicResource Text2}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="13"
+                                                           Text="{Binding Converter={x:Static c:Converters.ShortPath}}"
+                                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}"/>
+                                                <Button Grid.Column="2" Classes="flat small" Content="Открыть"
+                                                        Command="{Binding $parent[UserControl].DataContext.OpenRecentFolderCommand}" CommandParameter="{Binding}"/>
+                                                <Button Grid.Column="3" Classes="flat small" Content="Убрать"
+                                                        Command="{Binding $parent[UserControl].DataContext.RemoveRecentFolderCommand}" CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="flat small" Content="Очистить историю" HorizontalAlignment="Left"
+                                    Command="{Binding ClearRecentFoldersCommand}" IsVisible="{Binding HasRecentFolders}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Обход файлов -->
+                <StackPanel x:Name="SettingsSection_2" Spacing="16"
+                            IsVisible="{Binding #SettingsNav.SelectedIndex, Converter={x:Static c:Converters.Is}, ConverterParameter=2}">
+                    <TextBlock Classes="title" Text="Обход файлов"/>
+                    <Border Classes="card">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Глубина"/>
+                                <TextBox Text="{Binding ScanDepth}" Watermark="64" Width="160" HorizontalAlignment="Left"/>
+                                <TextBlock Classes="hint" Margin="0,6,0,0"
+                                           Text="На сколько уровней вложенных папок заходить. 0 — только выбранная папка."/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Исключить"/>
+                                <TextBox Text="{Binding ExcludeGlobs}" Watermark="*.bak; temp/**"/>
+                                <TextBlock Classes="hint" Margin="0,6,0,0" TextWrapping="Wrap"
+                                           Text="Шаблоны путей через точку с запятой или запятую. Например: *.bak; temp/** — пропустить все .bak и папку temp."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- История -->
+                <StackPanel x:Name="SettingsSection_3" Spacing="16"
+                            IsVisible="{Binding #SettingsNav.SelectedIndex, Converter={x:Static c:Converters.Is}, ConverterParameter=3}">
+                    <TextBlock Classes="title" Text="История изменений"/>
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="Хранить операций"/>
+                            <TextBox Text="{Binding KeepTransactions}" Watermark="10" Width="160" HorizontalAlignment="Left"/>
+                            <TextBlock Classes="hint" Margin="0,6,0,0"
+                                       Text="Сколько последних применённых пачек можно отменить. Минимум 1."/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Агент -->
+                <StackPanel x:Name="SettingsSection_4" Spacing="16"
+                            IsVisible="{Binding #SettingsNav.SelectedIndex, Converter={x:Static c:Converters.Is}, ConverterParameter=4}">
+                    <TextBlock Classes="title" Text="Подключение к агенту"/>
+                    <Border Classes="card">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Адрес"/>
+                                <TextBox Text="{Binding AgentBaseUrl}" Watermark="http://127.0.0.1:4096"/>
+                                <TextBlock Classes="hint" Margin="0,6,0,0" Text="HTTP-адрес сервиса OpenCode. По умолчанию 127.0.0.1:4096."/>
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,16,*">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="Пользователь"/>
+                                    <TextBox Text="{Binding AgentUsername}" Watermark="opencode"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Classes="label" Text="Пароль или токен"/>
+                                    <TextBox Text="{Binding AgentPassword}" PasswordChar="•" Watermark="если сервис защищён"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Classes="hint" TextWrapping="Wrap"
+                                       Text="Если пароль пустой, он берётся из OPENCODE_PASSWORD или ~/.config/opencode/service.json."/>
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Проверять доступность, сек"/>
+                                <TextBox Text="{Binding AgentCheckIntervalSeconds}" Watermark="10" Width="160" HorizontalAlignment="Left"/>
+                                <TextBlock Classes="hint" Margin="0,6,0,0" Text="Минимум 1 секунда."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Бесплатная модель"/>
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <ComboBox ItemsSource="{Binding FreeModels}" SelectedItem="{Binding SelectedAgentModel}" HorizontalAlignment="Stretch"/>
+                                    <Button Grid.Column="2" Classes="secondary" Content="Обновить список"
+                                            Command="{Binding RefreshAgentModelsCommand}"
+                                            ToolTip.Tip="Запросить у OpenCode список моделей"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="Или своя модель"/>
+                                <TextBox Text="{Binding AgentModel}" Watermark="opencode/big-pickle"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Дерево файлов -->
+                <StackPanel x:Name="SettingsSection_5" Spacing="16"
+                            IsVisible="{Binding #SettingsNav.SelectedIndex, Converter={x:Static c:Converters.Is}, ConverterParameter=5}">
+                    <TextBlock Classes="title" Text="Дерево файлов"/>
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="hint" Text="Как показывать файлы в панели «Результат»."/>
+                            <CheckBox Content="Группировать по папкам" IsChecked="{Binding FileTreeGroupByFolder}" Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Показывать полный путь" IsChecked="{Binding FileTreeShowFullPath}" Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Колонка «Статус»" IsChecked="{Binding FileTreeShowStatus}" Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Колонка «Правок»" IsChecked="{Binding FileTreeShowEdits}" Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Колонка «Причина»" IsChecked="{Binding FileTreeShowReason}" Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                            <CheckBox Content="Раскрывать папки сразу" IsChecked="{Binding FileTreeExpandAll}" Command="{Binding ApplyFileTreeSettingsCommand}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

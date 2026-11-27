@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Stepler.App.ViewModels"
+             xmlns:c="using:Stepler.App.Controls"
+             x:Class="Stepler.App.Views.Shell.TopBar"
+             x:DataType="vm:MainWindowViewModel">
+    <Border Height="60" Background="{DynamicResource Surface}" Padding="20,0,16,0"
+            BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,*,16,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource Accent}">
+                    <TextBlock Text="S" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource OnAccent}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Stepler" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Border Classes="vline" Height="24" Margin="6,0"/>
+            </StackPanel>
+
+            <!-- Папка: путь и меню «выбрать / недавние / доп. папки». -->
+            <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Button x:Name="FolderButton" Classes="flat" Padding="12,0,10,0" MinHeight="36"
+                        Background="{DynamicResource Hover}" ToolTip.Tip="{Binding FolderPath}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Kind="folder" Foreground="{DynamicResource Text2}"/>
+                        <TextBlock x:Name="FolderText" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"
+                                   MaxWidth="460" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource Text}" Text="{Binding FolderPath, Converter={x:Static c:Converters.ShortPath}}"
+                                   IsVisible="{Binding HasFolder}"/>
+                        <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource Text3}"
+                                   Text="Выбрать папку" IsVisible="{Binding !HasFolder}"/>
+                        <c:Icon Kind="down" Width="16" Height="16" Foreground="{DynamicResource Text3}"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft">
+                            <StackPanel Width="360" Spacing="4">
+                                <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Click="PickFolderClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <c:Icon Kind="folder"/>
+                                        <TextBlock Text="Выбрать папку…" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Classes="label" Text="Недавние" Margin="12,8,0,2" IsVisible="{Binding HasRecentFolders}"/>
+                                <ItemsControl ItemsSource="{Binding RecentFolders}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                    Click="RecentFolderClick" Tag="{Binding}" ToolTip.Tip="{Binding}">
+                                                <TextBlock Text="{Binding Converter={x:Static c:Converters.ShortPath}}" FontSize="13" TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"/>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Classes="hline" Margin="0,6"/>
+                                <TextBlock Classes="hint" Margin="12,0" Text="{Binding AdditionalFoldersText}"/>
+                                <TextBlock Classes="hint" Margin="12,0,12,4"
+                                           Text="Дополнительные папки добавляются перетаскиванием в окно."/>
+                                <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Content="Очистить доп. папки" Command="{Binding ClearAdditionalFoldersCommand}"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Border Grid.Column="1" Classes="chip" Margin="8,0,0,0" IsVisible="{Binding HasPlan}">
+                    <TextBlock Text="{Binding FilesChipText}"/>
+                </Border>
+            </Grid>
+
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="UndoButton" Classes="iconBtn" Command="{Binding UndoCommand}" ToolTip.Tip="Отменить последнее применение">
+                    <c:Icon Kind="undo"/>
+                </Button>
+                <Button x:Name="RedoButton" Classes="iconBtn" Command="{Binding RedoCommand}" ToolTip.Tip="Повторить отменённое">
+                    <c:Icon Kind="redo"/>
+                </Button>
+                <Border Classes="vline" Height="24" Margin="4,0"/>
+                <Button x:Name="PreviewButton" Classes="secondary" Command="{Binding BuildPlanCommand}"
+                        ToolTip.Tip="Рассчитать, что изменится, ничего не меняя в файлах">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Kind="eye"/>
+                        <TextBlock Text="Предпросмотр" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ApplyButton" Classes="primary" Command="{Binding ApplyCommand}"
+                        ToolTip.Tip="Записать изменения из предпросмотра в файлы">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Kind="check"/>
+                        <TextBlock Text="Применить" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

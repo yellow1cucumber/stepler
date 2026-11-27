@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Stepler.App.ViewModels"
+        xmlns:shell="using:Stepler.App.Views.Shell"
+        x:Class="Stepler.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Stepler — массовые правки файлов"
+        Width="1440" Height="900" MinWidth="960" MinHeight="560"
+        DragDrop.AllowDrop="True" DragDrop.DragOver="WindowDragOver" DragDrop.Drop="WindowDrop">
+
+    <!-- Масштаб интерфейса из настроек: весь каркас растягивается целиком. -->
+    <LayoutTransformControl x:Name="ScaleHost">
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}"/>
+        </LayoutTransformControl.LayoutTransform>
+
+        <Grid x:Name="ShellGrid" RowDefinitions="Auto,*,Auto,Auto">
+            <shell:TopBar x:Name="TopBar" Grid.Row="0"/>
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+                <shell:ActivityRail x:Name="Rail"/>
+                <Panel Grid.Column="1">
+                    <ContentControl x:Name="ModeHost" IsVisible="{Binding !ShowEmptyState}"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                    <shell:EmptyState x:Name="EmptyState" IsVisible="{Binding ShowEmptyState}"/>
+                </Panel>
+            </Grid>
+
+            <!-- Верхняя граница панели результата: тянется вверх-вниз, высота сохраняется. -->
+            <GridSplitter x:Name="ResultSplitter" Grid.Row="2" Height="5" ResizeDirection="Rows"
+                          Background="Transparent" IsVisible="{Binding IsResultOpen}"/>
+            <shell:ResultDrawer x:Name="ResultDrawer" Grid.Row="3"/>
+        </Grid>
+    </LayoutTransformControl>
+</Window>
