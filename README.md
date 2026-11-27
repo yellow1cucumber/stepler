@@ -1,3 +1,5 @@
+<img src="src/Stepler.App/Assets/stepler.png" width="96" alt="">
+
 # Stepler
 
 Пакетное переименование файлов и замена текста в `txt`, `docx` и `xlsx` для Windows.

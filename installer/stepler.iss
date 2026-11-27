@@ -29,6 +29,7 @@ UninstallDisplayName=Stepler
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=../src/Stepler.App/Assets/stepler.ico
 LicenseFile=..\LICENSE
 
 [Languages]
