@@ -8,7 +8,10 @@
 ## Скачать
 
 Последняя сборка — на странице [Releases](https://github.com/yellow1cucumber/stepler/releases).
-Распакуйте `Stepler-<версия>-win-x64.zip` и запустите `Stepler.App.exe`. Нужна Windows 10/11 x64, ставить .NET не нужно.
+- `Stepler-<версия>-setup.exe` — установщик. Права администратора не нужны, можно создать ярлыки на рабочем столе и в меню «Пуск».
+- `Stepler-<версия>-win-x64.zip` — без установки: распакуйте и запустите `Stepler.App.exe`.
+
+Нужна Windows 10/11 x64, ставить .NET не нужно. Подробно о работе — в [руководстве пользователя](docs/USER_GUIDE.md).
 Сборка не подписана, поэтому при первом запуске SmartScreen может показать предупреждение.
 
 ## Что умеет
@@ -30,6 +33,8 @@
 dotnet build Stepler.slnx
 dotnet test tests/Stepler.Tests
 dotnet publish src/Stepler.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+# установщик (нужен Inno Setup 6), появится в artifacts\installer
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=0.1 installer\stepler.iss
 ```
 
 Стек: Avalonia 11, CommunityToolkit.Mvvm, DocumentFormat.OpenXml, Nodify, AvaloniaEdit, xUnit.
